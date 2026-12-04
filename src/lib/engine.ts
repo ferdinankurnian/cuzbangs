@@ -180,7 +180,7 @@ export function getEngineUrl(
 		(engine === "google" || engine === "bing") && hideGoogleAiOverview
 			? appendNoAiSuffix(query)
 			: query;
-	return baseUrl.replace("%s", encodeURIComponent(finalQuery));
+	return baseUrl.replaceAll("%s", encodeURIComponent(finalQuery));
 }
 
 /**
@@ -251,13 +251,13 @@ export async function findBang(trigger: string, useStore = true) {
 	return null;
 }
 
-type ResolvedBangRoute = Pick<BangEntry, "u" | "d"> & { b?: string };
+export type ResolvedBangRoute = Pick<BangEntry, "u" | "d"> & { b?: string };
 
-function resolveBangUrl(bang: ResolvedBangRoute, query: string) {
+export function resolveBangUrl(bang: ResolvedBangRoute, query: string) {
 	const placeholder = bang.u.includes("{{{s}}}") ? "{{{s}}}" : "%s";
 
 	return query
-		? bang.u.replace(placeholder, encodeURIComponent(query))
+		? bang.u.replaceAll(placeholder, encodeURIComponent(query))
 		: (bang.b ?? `https://${bang.d}`);
 }
 
@@ -413,7 +413,7 @@ export async function getSuggestionUrl(input: string): Promise<string | null> {
 			config.selectedEngine === "custom" &&
 			config.customSuggestionUrl.trim()
 		) {
-			return config.customSuggestionUrl.replace(
+			return config.customSuggestionUrl.replaceAll(
 				"%s",
 				encodeURIComponent(query),
 			);
@@ -426,7 +426,7 @@ export async function getSuggestionUrl(input: string): Promise<string | null> {
 
 	if (!bang.su) return null;
 
-	return bang.su.replace("%s", encodeURIComponent(query));
+	return bang.su.replaceAll("%s", encodeURIComponent(query));
 }
 
 /**

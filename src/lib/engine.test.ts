@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appendNoAiSuffix, getEngineUrl } from "./engine";
+import { appendNoAiSuffix, getEngineUrl, resolveBangUrl } from "./engine";
 
 describe("default search engine URLs", () => {
 	it("appends the suffix to the outgoing query", () => {
@@ -33,6 +33,45 @@ describe("default search engine URLs", () => {
 	it("only applies the suffix to Google and Bing", () => {
 		expect(getEngineUrl("duckduckgo", "", "what is a cat", true)).toBe(
 			"https://duckduckgo.com/?q=what%20is%20a%20cat",
+		);
+	});
+
+	it("replaces every %s in a custom URL", () => {
+		expect(
+			getEngineUrl(
+				"custom",
+				"https://example.com/search?q=%s&backup=%s",
+				"what is a cat",
+			),
+		).toBe(
+			"https://example.com/search?q=what%20is%20a%20cat&backup=what%20is%20a%20cat",
+		);
+	});
+});
+
+describe("bang URLs", () => {
+	it("replaces every %s in a bang URL", () => {
+		expect(
+			resolveBangUrl(
+				{ u: "https://example.com/?q=%s&next=%s", d: "example.com" },
+				"what is a cat",
+			),
+		).toBe(
+			"https://example.com/?q=what%20is%20a%20cat&next=what%20is%20a%20cat",
+		);
+	});
+
+	it("replaces every {{{s}}} in a bang URL", () => {
+		expect(
+			resolveBangUrl(
+				{
+					u: "https://example.com/?q={{{s}}}&next={{{s}}}",
+					d: "example.com",
+				},
+				"what is a cat",
+			),
+		).toBe(
+			"https://example.com/?q=what%20is%20a%20cat&next=what%20is%20a%20cat",
 		);
 	});
 });
